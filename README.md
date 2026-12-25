@@ -23,13 +23,13 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 
 ## Known limitations
 
-- `global { }` inside a `declare module` block is not parsed; `declare global { }` is.
-- A call signature that starts with `<` on the line after another one, with no `;` or `,` between them, is not split
-  from the first: the same characters continue an expression or a type.
-- `await f<T>()` puts the `await_expression` inside the `call_expression`.
-- In `<this.Comp />`, `this` is an `identifier`.
-- An invalid escape in a tagged template (`` tag`\xq` ``) is an `ERROR`.
-- `await` and `yield` are not tracked per function kind.
+- `await f<T>()` puts the `await_expression` inside the `call_expression`. A call with type arguments takes any
+  expression as its callee, and narrowing it conflicts with `new f<T>()` and with comparisons.
+- `await` and `yield` are not tracked per function kind, as in tree-sitter-javascript.
+- A `{` that could open a block or an object is read as an object, as in tree-sitter-javascript.
+
+In `<this.Comp />`, `this` is an `identifier`: the JSX specification makes every part of an element name a JSX
+identifier.
 
 ## Develop
 

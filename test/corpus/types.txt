@@ -2591,3 +2591,53 @@ let n: chrome.debugger.Debuggee;
             (identifier)
             (property_identifier))
           (type_identifier))))))
+
+========================================
+A qualified generic type after as, in a union
+========================================
+
+x = a as B.C.D<e> | f;
+
+---
+
+(program
+  (expression_statement
+    (assignment_expression
+      (identifier)
+      (as_expression
+        (identifier)
+        (union_type
+          (generic_type
+            (nested_type_identifier
+              (nested_identifier
+                (identifier)
+                (property_identifier))
+              (type_identifier))
+            (type_arguments
+              (type_identifier)))
+          (type_identifier))))))
+
+========================================
+Type arguments that hold an object type
+========================================
+
+const t = base.extend<{ a: B }>(x);
+
+---
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (call_expression
+        (member_expression
+          (identifier)
+          (property_identifier))
+        (type_arguments
+          (object_type
+            (property_signature
+              (property_identifier)
+              (type_annotation
+                (type_identifier)))))
+        (arguments
+          (identifier))))))

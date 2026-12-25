@@ -70,6 +70,10 @@
     "named": true,
     "subtypes": [
       {
+        "type": "arrow_function",
+        "named": true
+      },
+      {
         "type": "as_expression",
         "named": true
       },
@@ -175,10 +179,6 @@
     "subtypes": [
       {
         "type": "array",
-        "named": true
-      },
-      {
-        "type": "arrow_function",
         "named": true
       },
       {
@@ -2020,11 +2020,19 @@
           "named": true
         },
         {
+          "type": "function_signature",
+          "named": true
+        },
+        {
           "type": "identifier",
           "named": true
         },
         {
           "type": "import_attribute",
+          "named": true
+        },
+        {
+          "type": "import_require_clause",
           "named": true
         },
         {
@@ -2492,7 +2500,7 @@
     "fields": {
       "name": {
         "multiple": false,
-        "required": true,
+        "required": false,
         "types": [
           {
             "type": "identifier",
@@ -3032,6 +3040,10 @@
       "types": [
         {
           "type": "primary_type",
+          "named": true
+        },
+        {
+          "type": "readonly_type",
           "named": true
         }
       ]
@@ -4684,7 +4696,11 @@
         "required": true,
         "types": [
           {
-            "type": "expression",
+            "type": "new_expression",
+            "named": true
+          },
+          {
+            "type": "primary_expression",
             "named": true
           }
         ]
@@ -4805,6 +4821,10 @@
       "multiple": true,
       "required": false,
       "types": [
+        {
+          "type": "escape_sequence",
+          "named": true
+        },
         {
           "type": "string_fragment",
           "named": true

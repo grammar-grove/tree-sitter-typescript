@@ -22,6 +22,7 @@
   "declare"
   "enum"
   "export"
+  "global"
   "implements"
   "interface"
   "keyof"

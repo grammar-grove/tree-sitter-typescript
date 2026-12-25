@@ -11,8 +11,12 @@ enum TokenType {
     ESCAPE_SEQUENCE,
     REGEX_PATTERN,
     JSX_TEXT,
+    LEFT_PARENTHESIS,
+    LEFT_BRACKET,
+    ARROW_BODY_END,
     FUNCTION_SIGNATURE_AUTOMATIC_SEMICOLON,
     ERROR_RECOVERY,
+    TYPE_MEMBER_SEMICOLON,
 };
 
 static void advance(TSLexer *lexer) { lexer->advance(lexer, false); }
@@ -82,7 +86,8 @@ static bool scan_whitespace_and_comments(TSLexer *lexer, bool *scanned_comment) 
 static bool is_identifier_part(int32_t c) { return iswalnum(c) || c == '_' || c == '$'; }
 
 static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, bool *scanned_comment) {
-    lexer->result_symbol = AUTOMATIC_SEMICOLON;
+    bool in_type = valid_symbols[TYPE_MEMBER_SEMICOLON] && !valid_symbols[ERROR_RECOVERY];
+    lexer->result_symbol = in_type ? TYPE_MEMBER_SEMICOLON : AUTOMATIC_SEMICOLON;
     lexer->mark_end(lexer);
 
     for (;;) {
@@ -98,7 +103,9 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
                 skip(lexer);
             } while (iswspace(lexer->lookahead));
             if (lexer->lookahead == ':') {
-                return valid_symbols[LOGICAL_OR]; // Don't return false if we're in a ternary by checking if || is valid
+                // A semicolon before the end of an object type would also rule out reading the braces as a pattern, as
+                // in `({ a: b }: T) => c`
+                return !in_type && valid_symbols[LOGICAL_OR]; // In a ternary, which `||` being valid tells apart
             }
             return true;
         }
@@ -125,7 +132,6 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
         case '*':
         case '%':
         case '>':
-        case '<':
         case '=':
         case '?':
         case '^':
@@ -146,10 +152,20 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
             // the validity of a binary operator token.
         case '(':
         case '[':
-            if (valid_symbols[LOGICAL_OR]) {
+            // The block body of an arrow function ends it: it cannot be called or subscripted
+            if (valid_symbols[ARROW_BODY_END] && !valid_symbols[ERROR_RECOVERY]) {
+                lexer->result_symbol = ARROW_BODY_END;
+                return true;
+            }
+            if (valid_symbols[LOGICAL_OR] &&
+                valid_symbols[lexer->lookahead == '(' ? LEFT_PARENTHESIS : LEFT_BRACKET]) {
                 return false;
             }
             break;
+
+            // A type takes no type arguments from the next line, so a `<` there starts a call signature
+        case '<':
+            return in_type;
 
             // Insert a semicolon before `--` and `++`, but not before binary `+` or `-`.
         case '+':
@@ -370,7 +386,8 @@ static inline bool external_scanner_scan(void *payload, TSLexer *lexer, const bo
         return true;
     }
 
-    if (valid_symbols[AUTOMATIC_SEMICOLON] || valid_symbols[FUNCTION_SIGNATURE_AUTOMATIC_SEMICOLON]) {
+    if (valid_symbols[AUTOMATIC_SEMICOLON] || valid_symbols[FUNCTION_SIGNATURE_AUTOMATIC_SEMICOLON] ||
+        valid_symbols[TYPE_MEMBER_SEMICOLON]) {
         bool scanned_comment = false;
         bool ret = scan_automatic_semicolon(lexer, valid_symbols, &scanned_comment);
         if (!ret && !scanned_comment && valid_symbols[TERNARY_QMARK] && lexer->lookahead == '?') {

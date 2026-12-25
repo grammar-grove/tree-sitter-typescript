@@ -1,5 +1,5 @@
 ; Copied from https://github.com/grammar-grove/tree-sitter-javascript (queries/highlights.scm)
-; at 28351cd36048b3d21fdd3312e2b807a08e4ee840. MIT license, see ../../LICENSE.
+; at d99027c626632e13f45746b8b8847280db1ef62a. MIT license, see ../../LICENSE.
 
 ; Variables
 ;----------
@@ -163,6 +163,7 @@
   "}" @punctuation.special) @embedded
 
 [
+  "accessor"
   "as"
   "async"
   "await"

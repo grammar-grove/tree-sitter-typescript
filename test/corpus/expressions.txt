@@ -611,3 +611,21 @@ await (x as any).run();
               (predefined_type)))
           (property_identifier))
         (arguments)))))
+
+========================================
+Invalid escapes in tagged templates with type arguments
+========================================
+
+tag<T>`\xq`;
+
+---
+
+(program
+  (expression_statement
+    (call_expression
+      (identifier)
+      (type_arguments
+        (type_identifier))
+      (template_string
+        (string_fragment)
+        (string_fragment)))))

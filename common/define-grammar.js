@@ -4,7 +4,13 @@ module.exports = function defineGrammar(dialect) {
   return grammar(JavaScript, {
     name: dialect,
 
-    externals: ($, previous) => previous.concat([$._function_signature_automatic_semicolon, $.__error_recovery]),
+    externals: ($, previous) =>
+      previous.concat([
+        $._function_signature_automatic_semicolon,
+        $.__error_recovery,
+        // The automatic semicolon between the members of an object type, where a line starting with `<` is a new member
+        $._type_member_semicolon,
+      ]),
 
     supertypes: ($, previous) => previous.concat([$.type, $.primary_type]),
 
@@ -172,11 +178,19 @@ module.exports = function defineGrammar(dialect) {
 
       call_expression: ($) =>
         choice(
+          // Without type arguments the callee cannot be an arrow function: see `callee` in the JavaScript grammar
+          prec(
+            "call",
+            seq(
+              field("function", choice($.primary_expression, $.new_expression, $.import)),
+              field("arguments", $.arguments),
+            ),
+          ),
           prec(
             "call",
             seq(
               field("function", choice($.expression, $.import)),
-              field("type_arguments", optional($.type_arguments)),
+              field("type_arguments", $.type_arguments),
               field("arguments", $.arguments),
             ),
           ),
@@ -184,7 +198,7 @@ module.exports = function defineGrammar(dialect) {
             "template_call",
             seq(
               field("function", choice($.primary_expression, $.new_expression)),
-              field("arguments", $.template_string),
+              field("arguments", alias($._tagged_template_string, $.template_string)),
             ),
           ),
           $._typed_template_call,
@@ -208,7 +222,7 @@ module.exports = function defineGrammar(dialect) {
           seq(
             field("function", choice($.primary_expression, $.new_expression)),
             field("type_arguments", $.type_arguments),
-            field("arguments", $.template_string),
+            field("arguments", alias($._tagged_template_string, $.template_string)),
           ),
         ),
 
@@ -304,7 +318,11 @@ module.exports = function defineGrammar(dialect) {
         seq(
           "import",
           optional(choice("type", "typeof")),
-          choice(seq($.import_clause, $._from_clause), $.import_require_clause, field("source", $.string)),
+          choice(
+            seq($.import_clause, $._from_clause),
+            $.import_require_clause,
+            field("source", alias($._module_source, $.string)),
+          ),
           optional($.import_attribute),
           $._semicolon,
         ),
@@ -312,6 +330,8 @@ module.exports = function defineGrammar(dialect) {
       export_statement: ($, previous) =>
         choice(
           previous,
+          seq("export", "import", $.import_require_clause, $._semicolon),
+          seq("export", "default", alias($._anonymous_function_signature, $.function_signature)),
           seq(
             "export",
             "type",
@@ -325,6 +345,15 @@ module.exports = function defineGrammar(dialect) {
           seq("export", "default", field("value", alias($._anonymous_abstract_class, $.class))),
           seq("export", "=", $.expression, $._semicolon),
           seq("export", "as", "namespace", $.identifier, $._semicolon),
+        ),
+
+      // `export default function (): void;` in a declaration file
+      _anonymous_function_signature: ($) =>
+        seq(
+          optional("async"),
+          "function",
+          $._call_signature,
+          choice($._semicolon, $._function_signature_automatic_semicolon),
         ),
 
       _anonymous_abstract_class: ($) =>
@@ -342,7 +371,8 @@ module.exports = function defineGrammar(dialect) {
       variable_declarator: ($) =>
         choice(
           seq(
-            field("name", choice($.identifier, $._destructuring_pattern)),
+            // `let as = 1`: a variable may be called `as`
+            field("name", choice($.identifier, alias("as", $.identifier), $._destructuring_pattern)),
             field("type", optional($.type_annotation)),
             optional($._initializer),
           ),
@@ -491,7 +521,11 @@ module.exports = function defineGrammar(dialect) {
           $.interface_declaration,
           $.import_alias,
           $.ambient_declaration,
+          alias($._global_augmentation, $.ambient_declaration),
         ),
+
+      // `global { }` in an ambient module, without `declare`
+      _global_augmentation: ($) => prec(-1, seq("global", $.statement_block)),
 
       type_assertion: ($) => prec.left("unary", seq($.type_arguments, $.expression)),
 
@@ -500,7 +534,8 @@ module.exports = function defineGrammar(dialect) {
       satisfies_expression: ($) => prec.left("binary", seq($.expression, "satisfies", $.type)),
 
       instantiation_expression: ($) =>
-        prec("instantiation", seq($.expression, field("type_arguments", $.type_arguments))),
+        // The negative dynamic precedence reads `a as B.C.D<E> | F` as one type, not as a member of `a as B.C`
+        prec.dynamic(-1, prec("instantiation", seq($.expression, field("type_arguments", $.type_arguments)))),
 
       class_heritage: ($) => choice(seq($.extends_clause, optional($.implements_clause)), $.implements_clause),
 
@@ -578,7 +613,8 @@ module.exports = function defineGrammar(dialect) {
           ),
         ),
 
-      import_alias: ($) => seq("import", $.identifier, "=", choice($.identifier, $.nested_identifier), $._semicolon),
+      import_alias: ($) =>
+        seq("import", optional("type"), $.identifier, "=", choice($.identifier, $.nested_identifier), $._semicolon),
 
       // Override: every identifier name, `default` included, is an identifier when it names an export.
       _module_export_name: ($) => choice(reserved("properties", $.identifier), $.string),
@@ -782,7 +818,7 @@ module.exports = function defineGrammar(dialect) {
       template_type: ($) => seq("${", choice($.primary_type, $.infer_type), "}"),
 
       template_literal_type: ($) =>
-        seq("`", repeat(choice(alias($._template_chars, $.string_fragment), $.template_type)), "`"),
+        seq("`", repeat(choice(alias($._template_chars, $.string_fragment), $.escape_sequence, $.template_type)), "`"),
 
       infer_type: ($) => prec.right(seq("infer", $._type_identifier, optional(seq("extends", $.type)))),
 
@@ -908,7 +944,7 @@ module.exports = function defineGrammar(dialect) {
           ),
         ),
 
-      index_type_query: ($) => seq("keyof", $.primary_type),
+      index_type_query: ($) => seq("keyof", choice($.primary_type, $.readonly_type)),
 
       lookup_type: ($) => seq($.primary_type, "[", $.type, "]"),
 
@@ -955,7 +991,7 @@ module.exports = function defineGrammar(dialect) {
             seq(
               optional(choice(",", ";")),
               sepBy1(
-                choice(",", $._semicolon),
+                choice(",", ";", $._type_member_semicolon),
                 choice(
                   $.export_statement,
                   $.property_signature,
@@ -965,7 +1001,7 @@ module.exports = function defineGrammar(dialect) {
                   $.method_signature,
                 ),
               ),
-              optional(choice(",", $._semicolon)),
+              optional(choice(",", ";", $._type_member_semicolon)),
             ),
           ),
           choice("}", "|}"),
@@ -1017,6 +1053,7 @@ module.exports = function defineGrammar(dialect) {
 
       index_signature: ($) =>
         seq(
+          optional("static"),
           optional(seq(field("sign", optional(choice("-", "+"))), "readonly")),
           "[",
           choice(
@@ -1056,6 +1093,7 @@ module.exports = function defineGrammar(dialect) {
       _reserved_identifier: (_, previous) =>
         choice(
           "abstract",
+          "global",
           "accessor",
           "declare",
           "infer",
