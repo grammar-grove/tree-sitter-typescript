@@ -2249,15 +2249,7 @@ import something from 'foo.css' assert { type: 'css' }
           (string
             (string_fragment)))))))
 
-=====================
-Variance annotations
-=====================
-
-interface I1<out A> {}
-interface I2<in B> {}
-interface I3<in out C> {}
-type T1<out A, in B, in out C> = A;
-
+==============
 ---
 
 (program
@@ -2296,7 +2288,26 @@ type T1<out A, in B, in out C> = A;
         (type_identifier)))
     (type_identifier)))
 
+==============
+Variance annotations
 =====================
+
+interface I1<out A> {}
+interface I2<in B> {}
+interface I3<in out C> {}
+type T1<out A, in B, in out C> = A;
+=======
+=========================
+Import type with type arguments
+=========================
+
+type Foo = import('foo').Foo<F>;
+
+const foo: import('bar').Bar<string> = 'baz';
+
+---
+
+(program
 Variance annotations with constraints and defaults
 =====================
 
@@ -2327,3 +2338,30 @@ type Covariant<out T extends string> = T;
         (constraint
           (predefined_type))))
     (type_identifier)))
+=======
+  (type_alias_declaration
+    (type_identifier)
+    (member_expression
+      (call_expression
+        (import)
+        (arguments
+          (string
+            (string_fragment))))
+      (property_identifier)
+      (type_arguments
+        (type_identifier))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (member_expression
+          (call_expression
+            (import)
+            (arguments
+              (string
+                (string_fragment))))
+          (property_identifier)
+          (type_arguments
+            (predefined_type))))
+      (string
+        (string_fragment)))))
