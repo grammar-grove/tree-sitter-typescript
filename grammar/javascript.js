@@ -1,5 +1,5 @@
 // Vendored from https://github.com/grammar-grove/tree-sitter-javascript (grammar.js) ~keep
-// at f5a6a5fe20fbf4c6c6ed11c164e79f53eb7a9075 by grammar-grove's grammars:sync. Do not edit: change grammar.js. ~keep
+// at d6d8af231e4209e0f7eb5270cbf4d1ad590f1d9b by grammar-grove's grammars:sync. Do not edit: change grammar.js. ~keep
 // Copyright (c) 2014 Max Brunsfeld ~keep
 // Copyright (c) 2026 Grammar Grove contributors ~keep
 // MIT license, see ../LICENSE. ~keep
@@ -196,7 +196,14 @@ module.exports = grammar({
     export_specifier: ($) =>
       seq(field("name", $._module_export_name), optional(seq("as", field("alias", $._module_export_name)))),
 
-    _module_export_name: ($) => choice($.identifier, $.string, "default"),
+    // Any identifier name, reserved words included, can name an export.
+    _module_export_name: ($) =>
+      choice(
+        $.identifier,
+        $.string,
+        "default",
+        alias(choice(...RESERVED_WORDS.filter((word) => word !== "default")), $.identifier),
+      ),
 
     declaration: ($) =>
       choice(

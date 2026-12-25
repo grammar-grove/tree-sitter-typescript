@@ -120,6 +120,7 @@ module.exports = function defineGrammar(dialect) {
         [$.jsx_namespace_name, $.primary_type],
         [$.jsx_keyword_identifier, $.type_parameter],
         [$.jsx_keyword_identifier, $.constraint],
+        [$.jsx_keyword_identifier, $.variance],
         [$.jsx_keyword_identifier, $.predefined_type],
         [$.jsx_keyword_identifier, $.true],
         [$.jsx_keyword_identifier, $.this],
@@ -183,12 +184,20 @@ module.exports = function defineGrammar(dialect) {
       call_expression: $ => choice(
         prec('call', seq(
           field('function', choice($.expression, $.import)),
-          field('type_arguments', optional($.type_arguments)),
-          field('arguments', $.arguments),
+          choice(
+            seq(
+              field('type_arguments', optional($.type_arguments)),
+              field('arguments', $.arguments),
+            ),
+            // A tagged template with type arguments shares this prefix with an ordinary call.
+            seq(
+              field('type_arguments', $.type_arguments),
+              field('arguments', $.template_string),
+            ),
+          ),
         )),
         prec('template_call', seq(
           field('function', choice($.primary_expression, $.new_expression)),
-          field('type_arguments', optional($.type_arguments)),
           field('arguments', $.template_string),
         )),
         prec('member', seq(

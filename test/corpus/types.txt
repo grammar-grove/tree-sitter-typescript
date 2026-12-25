@@ -598,8 +598,7 @@ export { type x as y };
     (string
       (string_fragment)))
   (export_statement
-    (namespace_export
-      (identifier))
+    (namespace_export)
     (string
       (string_fragment)))
   (export_statement
@@ -1599,31 +1598,6 @@ type t = [a: A, b?: B, ...c: C[]]
             (type_identifier)))))))
 
 ==================================
-Tuple labels named like predefined types
-==================================
-
-type t = [symbol: string, string?: number, number: never]
-
----
-
-(program
-  (type_alias_declaration
-    (type_identifier)
-    (tuple_type
-      (required_parameter
-        (identifier)
-        (type_annotation
-          (predefined_type)))
-      (optional_parameter
-        (identifier)
-        (type_annotation
-          (predefined_type)))
-      (required_parameter
-        (identifier)
-        (type_annotation
-          (predefined_type))))))
-
-==================================
 Conditional types
 ==================================
 
@@ -2274,7 +2248,15 @@ import something from 'foo.css' assert { type: 'css' }
           (string
             (string_fragment)))))))
 
-==============
+=====================
+Variance annotations
+=====================
+
+interface I1<out A> {}
+interface I2<in B> {}
+interface I3<in out C> {}
+type T1<out A, in B, in out C> = A;
+
 ---
 
 (program
@@ -2313,26 +2295,7 @@ import something from 'foo.css' assert { type: 'css' }
         (type_identifier)))
     (type_identifier)))
 
-==============
-Variance annotations
 =====================
-
-interface I1<out A> {}
-interface I2<in B> {}
-interface I3<in out C> {}
-type T1<out A, in B, in out C> = A;
-=======
-=========================
-Import type with type arguments
-=========================
-
-type Foo = import('foo').Foo<F>;
-
-const foo: import('bar').Bar<string> = 'baz';
-
----
-
-(program
 Variance annotations with constraints and defaults
 =====================
 
@@ -2363,7 +2326,18 @@ type Covariant<out T extends string> = T;
         (constraint
           (predefined_type))))
     (type_identifier)))
-=======
+
+=========================
+Import type with type arguments
+=========================
+
+type Foo = import('foo').Foo<F>;
+
+const foo: import('bar').Bar<string> = 'baz';
+
+---
+
+(program
   (type_alias_declaration
     (type_identifier)
     (member_expression
@@ -2390,3 +2364,28 @@ type Covariant<out T extends string> = T;
             (predefined_type))))
       (string
         (string_fragment)))))
+
+==================================
+Tuple labels named like predefined types
+==================================
+
+type t = [symbol: string, string?: number, number: never]
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (tuple_type
+      (required_parameter
+        (identifier)
+        (type_annotation
+          (predefined_type)))
+      (optional_parameter
+        (identifier)
+        (type_annotation
+          (predefined_type)))
+      (required_parameter
+        (identifier)
+        (type_annotation
+          (predefined_type))))))
