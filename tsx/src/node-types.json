@@ -56,10 +56,6 @@
         "named": true
       },
       {
-        "type": "using_declaration",
-        "named": true
-      },
-      {
         "type": "variable_declaration",
         "named": true
       }
@@ -1937,10 +1933,6 @@
         "required": false,
         "types": [
           {
-            "type": "default",
-            "named": false
-          },
-          {
             "type": "identifier",
             "named": true
           },
@@ -1954,10 +1946,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "default",
-            "named": false
-          },
           {
             "type": "identifier",
             "named": true
@@ -2016,7 +2004,7 @@
       }
     },
     "children": {
-      "multiple": true,
+      "multiple": false,
       "required": false,
       "types": [
         {
@@ -2029,10 +2017,6 @@
         },
         {
           "type": "identifier",
-          "named": true
-        },
-        {
-          "type": "import_attribute",
           "named": true
         },
         {
@@ -2112,11 +2096,6 @@
     }
   },
   {
-    "type": "false",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "finally_clause",
     "named": true,
     "fields": {
@@ -2162,23 +2141,15 @@
         ]
       },
       "kind": {
-        "multiple": true,
+        "multiple": false,
         "required": false,
         "types": [
-          {
-            "type": "await",
-            "named": false
-          },
           {
             "type": "const",
             "named": false
           },
           {
             "type": "let",
-            "named": false
-          },
-          {
-            "type": "using",
             "named": false
           },
           {
@@ -2333,10 +2304,6 @@
           },
           {
             "type": "sequence_expression",
-            "named": true
-          },
-          {
-            "type": "using_declaration",
             "named": true
           },
           {
@@ -2912,10 +2879,6 @@
         "multiple": false,
         "required": true,
         "types": [
-          {
-            "type": "default",
-            "named": false
-          },
           {
             "type": "identifier",
             "named": true
@@ -3919,7 +3882,7 @@
     "fields": {},
     "children": {
       "multiple": false,
-      "required": false,
+      "required": true,
       "types": [
         {
           "type": "identifier",
@@ -4057,11 +4020,6 @@
         }
       ]
     }
-  },
-  {
-    "type": "null",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "object",
@@ -4949,11 +4907,6 @@
     }
   },
   {
-    "type": "super",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "switch_body",
     "named": true,
     "fields": {},
@@ -5161,16 +5114,6 @@
     }
   },
   {
-    "type": "this",
-    "named": true,
-    "fields": {}
-  },
-  {
-    "type": "this_type",
-    "named": true,
-    "fields": {}
-  },
-  {
     "type": "throw_statement",
     "named": true,
     "fields": {},
@@ -5188,11 +5131,6 @@
         }
       ]
     }
-  },
-  {
-    "type": "true",
-    "named": true,
-    "fields": {}
   },
   {
     "type": "try_statement",
@@ -5361,6 +5299,16 @@
           }
         ]
       }
+    },
+    "children": {
+      "multiple": false,
+      "required": false,
+      "types": [
+        {
+          "type": "variance",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -5558,36 +5506,6 @@
     }
   },
   {
-    "type": "using_declaration",
-    "named": true,
-    "fields": {
-      "kind": {
-        "multiple": true,
-        "required": true,
-        "types": [
-          {
-            "type": "await",
-            "named": false
-          },
-          {
-            "type": "using",
-            "named": false
-          }
-        ]
-      }
-    },
-    "children": {
-      "multiple": true,
-      "required": true,
-      "types": [
-        {
-          "type": "variable_declarator",
-          "named": true
-        }
-      ]
-    }
-  },
-  {
     "type": "variable_declaration",
     "named": true,
     "fields": {},
@@ -5645,6 +5563,11 @@
         ]
       }
     }
+  },
+  {
+    "type": "variance",
+    "named": true,
+    "fields": {}
   },
   {
     "type": "while_statement",
@@ -6007,8 +5930,7 @@
   },
   {
     "type": "comment",
-    "named": true,
-    "extra": true
+    "named": true
   },
   {
     "type": "const",
@@ -6060,7 +5982,7 @@
   },
   {
     "type": "false",
-    "named": false
+    "named": true
   },
   {
     "type": "finally",
@@ -6096,8 +6018,7 @@
   },
   {
     "type": "html_comment",
-    "named": true,
-    "extra": true
+    "named": true
   },
   {
     "type": "if",
@@ -6165,7 +6086,7 @@
   },
   {
     "type": "null",
-    "named": false
+    "named": true
   },
   {
     "type": "number",
@@ -6181,6 +6102,10 @@
   },
   {
     "type": "of",
+    "named": false
+  },
+  {
+    "type": "out",
     "named": false
   },
   {
@@ -6261,7 +6186,7 @@
   },
   {
     "type": "super",
-    "named": false
+    "named": true
   },
   {
     "type": "switch",
@@ -6277,7 +6202,11 @@
   },
   {
     "type": "this",
-    "named": false
+    "named": true
+  },
+  {
+    "type": "this_type",
+    "named": true
   },
   {
     "type": "throw",
@@ -6285,7 +6214,7 @@
   },
   {
     "type": "true",
-    "named": false
+    "named": true
   },
   {
     "type": "try",
