@@ -125,7 +125,6 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
     }
 
     switch (lexer->lookahead) {
-        case '`':
         case ',':
         case '.':
         case ';':
@@ -140,6 +139,14 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
         case '/':
         case ':':
             return false;
+
+            // A template on the next line is a tag argument, except after an arrow function with a block body
+        case '`':
+            if (valid_symbols[ARROW_BODY_END] && !valid_symbols[ERROR_RECOVERY]) {
+                lexer->result_symbol = ARROW_BODY_END;
+                return true;
+            }
+            return !valid_symbols[LEFT_PARENTHESIS];
 
         case '{':
             if (valid_symbols[FUNCTION_SIGNATURE_AUTOMATIC_SEMICOLON]) {
