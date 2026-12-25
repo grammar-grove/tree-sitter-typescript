@@ -56,6 +56,7 @@ module.exports = function defineGrammar(dialect) {
     conflicts: ($, previous) =>
       previous
         .concat([
+          [$.expression, $._typed_template_call],
           [$.call_expression, $.instantiation_expression, $.binary_expression],
           [$.call_expression, $.instantiation_expression, $.binary_expression, $.unary_expression],
           [$.call_expression, $.instantiation_expression, $.binary_expression, $.update_expression],
@@ -175,11 +176,8 @@ module.exports = function defineGrammar(dialect) {
             "call",
             seq(
               field("function", choice($.expression, $.import)),
-              choice(
-                seq(field("type_arguments", optional($.type_arguments)), field("arguments", $.arguments)),
-                // A tagged template with type arguments shares this prefix with an ordinary call.
-                seq(field("type_arguments", $.type_arguments), field("arguments", $.template_string)),
-              ),
+              field("type_arguments", optional($.type_arguments)),
+              field("arguments", $.arguments),
             ),
           ),
           prec(
@@ -189,6 +187,7 @@ module.exports = function defineGrammar(dialect) {
               field("arguments", $.template_string),
             ),
           ),
+          $._typed_template_call,
           prec(
             "member",
             seq(
@@ -197,6 +196,19 @@ module.exports = function defineGrammar(dialect) {
               field("type_arguments", optional($.type_arguments)),
               field("arguments", $.arguments),
             ),
+          ),
+        ),
+
+      // A tagged template with type arguments, `sql<{ a: string }>`x``. The callee is a primary_expression, as for
+      // the template above, so that `await`, a prefix or a binary operator in front applies to the whole tagged
+      // template, as in tsc. Dynamic precedence prefers it to the comparison `(a < b) > template`.
+      _typed_template_call: ($) =>
+        prec.dynamic(
+          1,
+          seq(
+            field("function", choice($.primary_expression, $.new_expression)),
+            field("type_arguments", $.type_arguments),
+            field("arguments", $.template_string),
           ),
         ),
 
