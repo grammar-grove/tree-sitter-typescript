@@ -598,7 +598,8 @@ export { type x as y };
     (string
       (string_fragment)))
   (export_statement
-    (namespace_export)
+    (namespace_export
+      (identifier))
     (string
       (string_fragment)))
   (export_statement

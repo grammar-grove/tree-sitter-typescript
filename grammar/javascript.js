@@ -1,5 +1,5 @@
 // Vendored from https://github.com/grammar-grove/tree-sitter-javascript (grammar.js) ~keep
-// at d780f6d20f489d89885dff753bae677fd0471ea6 by grammar-grove's grammars:sync. Do not edit: change grammar.js. ~keep
+// at 28351cd36048b3d21fdd3312e2b807a08e4ee840 by grammar-grove's grammars:sync. Do not edit: change grammar.js. ~keep
 // Copyright (c) 2014 Max Brunsfeld ~keep
 // Copyright (c) 2026 Grammar Grove contributors ~keep
 // MIT license, see ../LICENSE. ~keep
@@ -746,7 +746,8 @@ module.exports = grammar({
         ),
       ),
 
-    await_expression: ($) => prec("unary_void", seq("await", $.expression)),
+    // `await (x)` could also call a function named `await`; take the await expression, as scripts rarely do that.
+    await_expression: ($) => prec.dynamic(1, prec("unary_void", seq("await", $.expression))),
 
     member_expression: ($) =>
       prec(

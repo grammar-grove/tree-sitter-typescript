@@ -591,3 +591,23 @@ Bare ampersands in JSX text
       (html_character_reference)
       (jsx_closing_element
         (identifier)))))
+
+========================================
+Await of a parenthesized expression
+========================================
+
+await (x as any).run();
+
+---
+
+(program
+  (expression_statement
+    (await_expression
+      (call_expression
+        (member_expression
+          (parenthesized_expression
+            (as_expression
+              (identifier)
+              (predefined_type)))
+          (property_identifier))
+        (arguments)))))

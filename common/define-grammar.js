@@ -568,6 +568,9 @@ module.exports = function defineGrammar(dialect) {
 
       import_alias: ($) => seq("import", $.identifier, "=", choice($.identifier, $.nested_identifier), $._semicolon),
 
+      // Override: every identifier name, `default` included, is an identifier when it names an export.
+      _module_export_name: ($) => choice(reserved("properties", $.identifier), $.string),
+
       // Override: a reserved word can be a segment of a type's path.
       nested_identifier: ($) =>
         prec(
