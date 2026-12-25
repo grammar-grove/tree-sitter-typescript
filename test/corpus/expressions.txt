@@ -664,3 +664,48 @@ g = () => {}
   (expression_statement
     (template_string
       (string_fragment))))
+
+===================================================
+Generic calls with union and intersection arguments
+===================================================
+
+f<a | b>(x);
+!o.f<a & b>(x);
+a + f<string | null>(null);
+
+---
+
+(program
+  (expression_statement
+    (call_expression
+      (identifier)
+      (type_arguments
+        (union_type
+          (type_identifier)
+          (type_identifier)))
+      (arguments
+        (identifier))))
+  (expression_statement
+    (call_expression
+      (unary_expression
+        (member_expression
+          (identifier)
+          (property_identifier)))
+      (type_arguments
+        (intersection_type
+          (type_identifier)
+          (type_identifier)))
+      (arguments
+        (identifier))))
+  (expression_statement
+    (call_expression
+      (binary_expression
+        (identifier)
+        (identifier))
+      (type_arguments
+        (union_type
+          (predefined_type)
+          (literal_type
+            (null))))
+      (arguments
+        (null)))))

@@ -366284,8 +366284,8 @@ static const TSParseActionEntry ts_parse_actions[] = {
   [6227] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_template_string, 3, 0, 0),
   [6229] = {.entry = {.count = 1, .reusable = false}}, SHIFT(1527),
   [6231] = {.entry = {.count = 1, .reusable = true}}, SHIFT(1529),
-  [6233] = {.entry = {.count = 1, .reusable = false}}, REDUCE(sym_call_expression, 3, 0, 78),
-  [6235] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_call_expression, 3, 0, 78),
+  [6233] = {.entry = {.count = 1, .reusable = false}}, REDUCE(sym_call_expression, 3, 1, 78),
+  [6235] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_call_expression, 3, 1, 78),
   [6237] = {.entry = {.count = 1, .reusable = false}}, SHIFT(1511),
   [6239] = {.entry = {.count = 1, .reusable = true}}, SHIFT(1501),
   [6241] = {.entry = {.count = 2, .reusable = true}}, REDUCE(sym_primary_expression, 1, 0, 0), REDUCE(sym_literal_type, 1, 0, 0),
@@ -369935,7 +369935,7 @@ TS_PUBLIC const TSLanguage *tree_sitter_tsx(void) {
     .metadata = {
       .major_version = 0,
       .minor_version = 2,
-      .patch_version = 1,
+      .patch_version = 2,
     },
   };
   return &language;

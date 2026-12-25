@@ -186,12 +186,16 @@ module.exports = function defineGrammar(dialect) {
               field("arguments", $.arguments),
             ),
           ),
-          prec(
-            "call",
-            seq(
-              field("function", choice($.expression, $.import)),
-              field("type_arguments", $.type_arguments),
-              field("arguments", $.arguments),
+          // Dynamic precedence prefers a generic call to the comparisons `(f < a | b) > (x)`, as tsc does.
+          prec.dynamic(
+            1,
+            prec(
+              "call",
+              seq(
+                field("function", choice($.expression, $.import)),
+                field("type_arguments", $.type_arguments),
+                field("arguments", $.arguments),
+              ),
             ),
           ),
           prec(

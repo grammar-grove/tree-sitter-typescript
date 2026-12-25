@@ -357939,8 +357939,8 @@ static const TSParseActionEntry ts_parse_actions[] = {
   [5845] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym__type_query_subscript_expression, 4, 0, 236),
   [5847] = {.entry = {.count = 1, .reusable = false}}, REDUCE(sym_regex, 4, 0, 131),
   [5849] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_regex, 4, 0, 131),
-  [5851] = {.entry = {.count = 1, .reusable = false}}, REDUCE(sym_call_expression, 3, 0, 85),
-  [5853] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_call_expression, 3, 0, 85),
+  [5851] = {.entry = {.count = 1, .reusable = false}}, REDUCE(sym_call_expression, 3, 1, 85),
+  [5853] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym_call_expression, 3, 1, 85),
   [5855] = {.entry = {.count = 1, .reusable = false}}, REDUCE(sym__type_query_subscript_expression, 4, 0, 237),
   [5857] = {.entry = {.count = 1, .reusable = true}}, REDUCE(sym__type_query_subscript_expression, 4, 0, 237),
   [5859] = {.entry = {.count = 1, .reusable = false}}, REDUCE(sym_type_query, 2, 0, 66),
@@ -361553,7 +361553,7 @@ TS_PUBLIC const TSLanguage *tree_sitter_typescript(void) {
     .metadata = {
       .major_version = 0,
       .minor_version = 2,
-      .patch_version = 1,
+      .patch_version = 2,
     },
   };
   return &language;
