@@ -1,4 +1,4 @@
-const JavaScript = require('tree-sitter-javascript/grammar');
+const JavaScript = require('../grammar/javascript');
 
 module.exports = function defineGrammar(dialect) {
   return grammar(JavaScript, {
