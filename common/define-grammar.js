@@ -117,6 +117,15 @@ module.exports = function defineGrammar(dialect) {
       ] : [
         [$.jsx_opening_element, $.type_parameter],
         [$.jsx_namespace_name, $.primary_type],
+        [$.jsx_keyword_identifier, $.type_parameter],
+        [$.jsx_keyword_identifier, $.constraint],
+        [$.jsx_keyword_identifier, $.predefined_type],
+        [$.jsx_keyword_identifier, $.true],
+        [$.jsx_keyword_identifier, $.this],
+        [$.jsx_keyword_identifier, $.null],
+        [$.jsx_keyword_identifier, $.false],
+        [$.jsx_keyword_identifier, $.primary_type],
+        [$.jsx_keyword_identifier, $.type_query],
       ],
     ),
 
@@ -195,13 +204,6 @@ module.exports = function defineGrammar(dialect) {
         field('arguments', optional($.arguments)),
       )),
 
-      assignment_expression: $ => prec.right('assign', seq(
-        optional('using'),
-        field('left', choice($.parenthesized_expression, $._lhs_expression)),
-        '=',
-        field('right', $.expression),
-      )),
-
       _augmented_assignment_lhs: ($, previous) => choice(previous, $.non_null_expression),
 
       _lhs_expression: ($, previous) => choice(previous, $.non_null_expression),
@@ -247,7 +249,7 @@ module.exports = function defineGrammar(dialect) {
               seq(
                 field('name', choice(
                   $.identifier,
-                  alias($.nested_identifier, $.member_expression),
+                  alias($.jsx_member_expression, $.member_expression),
                 )),
                 field('type_arguments', optional($.type_arguments)),
               ),
@@ -400,6 +402,17 @@ module.exports = function defineGrammar(dialect) {
           alias($.decorator_parenthesized_expression, $.parenthesized_expression),
         ),
       ),
+
+      // Override: `super` is reserved, and a parenthesized decorator may still start with it.
+      decorator_member_expression: $ => prec('member', seq(
+        field('object', choice(
+          $.identifier,
+          alias('super', $.identifier),
+          alias($.decorator_member_expression, $.member_expression),
+        )),
+        '.',
+        field('property', alias($.identifier, $.property_identifier)),
+      )),
 
       decorator_call_expression: $ => prec('call', seq(
         field('function', choice(
