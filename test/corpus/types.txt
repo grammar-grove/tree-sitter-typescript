@@ -2537,3 +2537,56 @@ let s: typeof super.x;
           (member_expression
             (super)
             (property_identifier)))))))
+
+========================================
+Reserved words as member names in types
+========================================
+
+let k: typeof import("katex").default;
+let d: typeof chrome.debugger;
+let t: import("m").default;
+let n: chrome.debugger.Debuggee;
+
+---
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (type_query
+          (member_expression
+            (call_expression
+              (import)
+              (arguments
+                (string
+                  (string_fragment))))
+            (property_identifier))))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (type_query
+          (member_expression
+            (identifier)
+            (property_identifier))))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (member_expression
+          (call_expression
+            (import)
+            (arguments
+              (string
+                (string_fragment))))
+          (property_identifier)))))
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (nested_type_identifier
+          (nested_identifier
+            (identifier)
+            (property_identifier))
+          (type_identifier))))))

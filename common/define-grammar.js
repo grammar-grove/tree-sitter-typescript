@@ -400,7 +400,7 @@ module.exports = function defineGrammar(dialect) {
               ),
             ),
             ".",
-            field("property", alias($.identifier, $.property_identifier)),
+            field("property", reserved("properties", alias($.identifier, $.property_identifier))),
           ),
         ),
 
@@ -568,10 +568,25 @@ module.exports = function defineGrammar(dialect) {
 
       import_alias: ($) => seq("import", $.identifier, "=", choice($.identifier, $.nested_identifier), $._semicolon),
 
+      // Override: a reserved word can be a segment of a type's path.
+      nested_identifier: ($) =>
+        prec(
+          "member",
+          seq(
+            field("object", choice($.identifier, alias($.nested_identifier, $.member_expression))),
+            ".",
+            field("property", reserved("properties", alias($.identifier, $.property_identifier))),
+          ),
+        ),
+
       nested_type_identifier: ($) =>
         prec(
           "member",
-          seq(field("module", choice($.identifier, $.nested_identifier)), ".", field("name", $._type_identifier)),
+          seq(
+            field("module", choice($.identifier, $.nested_identifier)),
+            ".",
+            field("name", reserved("properties", $._type_identifier)),
+          ),
         ),
 
       interface_declaration: ($) =>
@@ -653,7 +668,10 @@ module.exports = function defineGrammar(dialect) {
             ),
           ),
           ".",
-          field("property", choice($.private_property_identifier, alias($.identifier, $.property_identifier))),
+          field(
+            "property",
+            choice($.private_property_identifier, reserved("properties", alias($.identifier, $.property_identifier))),
+          ),
           optional($.type_arguments),
         ),
       _type_query_call_expression_in_type_annotation: ($) =>
@@ -811,7 +829,10 @@ module.exports = function defineGrammar(dialect) {
             ),
           ),
           choice(".", "?."),
-          field("property", choice($.private_property_identifier, alias($.identifier, $.property_identifier))),
+          field(
+            "property",
+            choice($.private_property_identifier, reserved("properties", alias($.identifier, $.property_identifier))),
+          ),
         ),
       _type_query_subscript_expression: ($) =>
         seq(
