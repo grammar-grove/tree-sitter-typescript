@@ -5,25 +5,12 @@
       "camelcase": "TypeScript",
       "scope": "source.ts",
       "path": "typescript",
-      "external-files": [
-        "common/scanner.h"
-      ],
-      "file-types": [
-        "ts"
-      ],
-      "highlights": [
-        "queries/highlights.scm",
-        "node_modules/tree-sitter-javascript/queries/highlights.scm"
-      ],
-      "injections": "node_modules/tree-sitter-javascript/queries/injections.scm",
-      "locals": [
-        "queries/locals.scm",
-        "node_modules/tree-sitter-javascript/queries/locals.scm"
-      ],
-      "tags": [
-        "queries/tags.scm",
-        "node_modules/tree-sitter-javascript/queries/tags.scm"
-      ],
+      "external-files": ["common/scanner.h"],
+      "file-types": ["ts"],
+      "highlights": ["queries/highlights.scm", "queries/javascript/highlights.scm"],
+      "injections": "queries/javascript/injections.scm",
+      "locals": ["queries/locals.scm", "queries/javascript/locals.scm"],
+      "tags": ["queries/tags.scm", "queries/javascript/tags.scm"],
       "injection-regex": "^(ts|typescript)$"
     },
     {
@@ -31,23 +18,16 @@
       "camelcase": "TSX",
       "scope": "source.tsx",
       "path": "tsx",
-      "external-files": [
-        "common/scanner.h"
-      ],
-      "file-types": [
-        "tsx"
-      ],
+      "external-files": ["common/scanner.h"],
+      "file-types": ["tsx"],
       "highlights": [
         "queries/highlights.scm",
-        "node_modules/tree-sitter-javascript/queries/highlights-jsx.scm",
-        "node_modules/tree-sitter-javascript/queries/highlights.scm"
+        "queries/javascript/highlights-jsx.scm",
+        "queries/javascript/highlights.scm"
       ],
-      "injections": "node_modules/tree-sitter-javascript/queries/injections.scm",
-      "locals": "node_modules/tree-sitter-javascript/queries/locals.scm",
-      "tags": [
-        "queries/tags.scm",
-        "node_modules/tree-sitter-javascript/queries/tags.scm"
-      ],
+      "injections": "queries/javascript/injections.scm",
+      "locals": "queries/javascript/locals.scm",
+      "tags": ["queries/tags.scm", "queries/javascript/tags.scm"],
       "injection-regex": "^(ts|typescript)$"
     },
     {
@@ -55,28 +35,21 @@
       "camelcase": "Flow",
       "scope": "source.js.flow",
       "path": "tsx",
-      "external-files": [
-        "common/scanner.h"
-      ],
-      "file-types": [
-        "js"
-      ],
+      "external-files": ["common/scanner.h"],
+      "file-types": ["js"],
       "highlights": [
         "queries/highlights.scm",
-        "node_modules/tree-sitter-javascript/queries/highlights-jsx.scm",
-        "node_modules/tree-sitter-javascript/queries/highlights.scm"
+        "queries/javascript/highlights-jsx.scm",
+        "queries/javascript/highlights.scm"
       ],
-      "injections": "node_modules/tree-sitter-javascript/queries/injections.scm",
-      "locals": "node_modules/tree-sitter-javascript/queries/locals.scm",
-      "tags": [
-        "queries/tags.scm",
-        "node_modules/tree-sitter-javascript/queries/tags.scm"
-      ],
+      "injections": "queries/javascript/injections.scm",
+      "locals": "queries/javascript/locals.scm",
+      "tags": ["queries/tags.scm", "queries/javascript/tags.scm"],
       "content-regex": "@flow"
     }
   ],
   "metadata": {
-    "version": "0.23.2",
+    "version": "0.24.0",
     "license": "MIT",
     "description": "TypeScript and TSX grammars for tree-sitter",
     "authors": [
@@ -90,15 +63,7 @@
       }
     ],
     "links": {
-      "repository": "https://github.com/tree-sitter/tree-sitter-typescript"
+      "repository": "https://github.com/grammar-grove/tree-sitter-typescript"
     }
-  },
-  "bindings": {
-    "c": true,
-    "go": true,
-    "node": true,
-    "python": true,
-    "rust": true,
-    "swift": true
   }
 }
