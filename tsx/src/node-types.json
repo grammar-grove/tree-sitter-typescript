@@ -280,6 +280,10 @@
         "named": true
       },
       {
+        "type": "call_expression",
+        "named": true
+      },
+      {
         "type": "conditional_type",
         "named": true
       },
@@ -313,6 +317,10 @@
       },
       {
         "type": "lookup_type",
+        "named": true
+      },
+      {
+        "type": "member_expression",
         "named": true
       },
       {
@@ -448,10 +456,6 @@
     "named": true,
     "subtypes": [
       {
-        "type": "call_expression",
-        "named": true
-      },
-      {
         "type": "constructor_type",
         "named": true
       },
@@ -461,10 +465,6 @@
       },
       {
         "type": "infer_type",
-        "named": true
-      },
-      {
-        "type": "member_expression",
         "named": true
       },
       {
@@ -2009,6 +2009,10 @@
         "required": false,
         "types": [
           {
+            "type": "class",
+            "named": true
+          },
+          {
             "type": "expression",
             "named": true
           }
@@ -3076,6 +3080,10 @@
         "multiple": false,
         "required": false,
         "types": [
+          {
+            "type": "call_expression",
+            "named": true
+          },
           {
             "type": "identifier",
             "named": true
@@ -6335,6 +6343,10 @@
   {
     "type": "undefined",
     "named": true
+  },
+  {
+    "type": "unique",
+    "named": false
   },
   {
     "type": "unique symbol",

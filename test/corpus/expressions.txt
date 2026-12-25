@@ -441,16 +441,21 @@ Type assertions
 ---
 
 (program
-  (expression_statement (type_assertion
-    (type_arguments (type_identifier))
-    (identifier)))
-  (expression_statement (type_assertion
-    (type_arguments (generic_type
-      (type_identifier)
-      (type_arguments (type_identifier))))
-    (member_expression
-      (identifier)
-      (property_identifier)))))
+  (expression_statement
+    (type_assertion
+      (type_arguments
+        (type_identifier))
+      (identifier)))
+  (expression_statement
+    (type_assertion
+      (type_arguments
+        (generic_type
+          (type_identifier)
+          (type_arguments
+            (type_identifier))))
+      (member_expression
+        (identifier)
+        (property_identifier)))))
 
 ==========================================================
 Type arguments in JSX
@@ -466,12 +471,18 @@ Type arguments in JSX
 (program
   (expression_statement
     (jsx_element
-      (jsx_opening_element (identifier) (type_arguments (type_identifier)))
+      (jsx_opening_element
+        (identifier)
+        (type_arguments
+          (type_identifier)))
       (jsx_text)
-      (jsx_closing_element (identifier))))
+      (jsx_closing_element
+        (identifier))))
   (expression_statement
     (jsx_self_closing_element
-       (identifier) (type_arguments (type_identifier))))
+      (identifier)
+      (type_arguments
+        (type_identifier))))
   (expression_statement
     (jsx_element
       (jsx_opening_element)
@@ -496,3 +507,87 @@ a ? function(){ return true } : b;
           (return_statement
             (true))))
       (identifier))))
+
+========================================
+Tagged templates with type arguments
+========================================
+
+f<T>`x`;
+f<{a: 1}>`x`;
+f<T>(x);
+
+---
+
+(program
+  (expression_statement
+    (call_expression
+      (identifier)
+      (type_arguments
+        (type_identifier))
+      (template_string
+        (string_fragment))))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (type_arguments
+        (object_type
+          (property_signature
+            (property_identifier)
+            (type_annotation
+              (literal_type
+                (number))))))
+      (template_string
+        (string_fragment))))
+  (expression_statement
+    (call_expression
+      (identifier)
+      (type_arguments
+        (type_identifier))
+      (arguments
+        (identifier)))))
+
+========================================
+Parenthesized decorator starting with super
+========================================
+
+class C {
+  @(super.decorate)
+  m() {}
+}
+
+---
+
+(program
+  (class_declaration
+    (type_identifier)
+    (class_body
+      (decorator
+        (parenthesized_expression
+          (member_expression
+            (identifier)
+            (property_identifier))))
+      (method_definition
+        (property_identifier)
+        (formal_parameters)
+        (statement_block)))))
+
+========================================
+Bare ampersands in JSX text
+:language(tsx)
+========================================
+
+<p>Salt & pepper &amp; &frac12;</p>;
+
+---
+
+(program
+  (expression_statement
+    (jsx_element
+      (jsx_opening_element
+        (identifier))
+      (jsx_text)
+      (html_character_reference)
+      (jsx_text)
+      (html_character_reference)
+      (jsx_closing_element
+        (identifier)))))

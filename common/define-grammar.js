@@ -112,6 +112,10 @@ module.exports = function defineGrammar(dialect) {
       [$.array_pattern, $.tuple_type],
 
       [$.template_literal_type, $.template_string],
+      [$.optional_tuple_parameter, $.predefined_type],
+      [$.tuple_parameter, $.predefined_type],
+      [$.pattern, $.index_type_query],
+      [$.primary_expression, $.index_type_query],
     ]).concat(
       dialect === 'typescript' ? [
         [$.primary_type, $.type_parameter],
@@ -150,10 +154,10 @@ module.exports = function defineGrammar(dialect) {
         )),
         choice(
           seq(optional('static'), optional($.override_modifier), optional('readonly')),
-          seq(optional('abstract'), optional('readonly')),
+          seq(optional('abstract'), optional($.override_modifier), optional('readonly')),
           seq(optional('readonly'), optional('abstract')),
-          optional('accessor'),
         ),
+        optional('accessor'),
         field('name', $._property_name),
         optional(choice('?', '!')),
         field('type', optional($.type_annotation)),
@@ -282,9 +286,13 @@ module.exports = function defineGrammar(dialect) {
         '/>',
       )),
 
-      export_specifier: (_, previous) => seq(
-        optional(choice('type', 'typeof')),
-        previous,
+      export_specifier: ($, previous) => choice(
+        seq(optional(choice('type', 'typeof')), previous),
+        // A binding that is itself called `type`.
+        seq(
+          field('name', alias('type', $.identifier)),
+          optional(seq('as', field('alias', $._module_export_name))),
+        ),
       ),
 
       _import_identifier: $ => choice($.identifier, alias('type', $.identifier)),
@@ -342,8 +350,18 @@ module.exports = function defineGrammar(dialect) {
           ),
           $._semicolon,
         ),
+        seq('export', 'default', field('value', alias($._anonymous_abstract_class, $.class))),
         seq('export', '=', $.expression, $._semicolon),
         seq('export', 'as', 'namespace', $.identifier, $._semicolon),
+      ),
+
+      _anonymous_abstract_class: $ => seq(
+        repeat(field('decorator', $.decorator)),
+        'abstract',
+        'class',
+        field('type_parameters', optional($.type_parameters)),
+        optional($.class_heritage),
+        field('body', $.class_body),
       ),
 
       non_null_expression: $ => prec.left('unary', seq(
@@ -763,17 +781,24 @@ module.exports = function defineGrammar(dialect) {
         $.readonly_type,
         $.constructor_type,
         $.infer_type,
-        prec(-1, alias($._type_query_member_expression_in_type_annotation, $.member_expression)),
-        prec(-1, alias($._type_query_call_expression_in_type_annotation, $.call_expression)),
       ),
 
       tuple_parameter: $ => seq(
-        field('name', choice($.identifier, alias($.predefined_type, $.identifier), $.rest_pattern)),
+        field('name', choice(
+          $.identifier,
+          alias($.predefined_type, $.identifier),
+          alias($._reserved_identifier, $.identifier),
+          $.rest_pattern,
+        )),
         field('type', $.type_annotation),
       ),
 
       optional_tuple_parameter: $ => seq(
-        field('name', choice($.identifier, alias($.predefined_type, $.identifier))),
+        field('name', choice(
+          $.identifier,
+          alias($.predefined_type, $.identifier),
+          alias($._reserved_identifier, $.identifier),
+        )),
         '?',
         field('type', $.type_annotation),
       ),
@@ -819,6 +844,9 @@ module.exports = function defineGrammar(dialect) {
         $.intersection_type,
         $.union_type,
         'const',
+        // `import('m').T` and `import('m')`
+        prec(-1, alias($._type_query_member_expression_in_type_annotation, $.member_expression)),
+        prec(-1, alias($._type_query_call_expression_in_type_annotation, $.call_expression)),
       ),
 
       template_type: $ => seq('${', choice($.primary_type, $.infer_type), '}'),
@@ -883,6 +911,7 @@ module.exports = function defineGrammar(dialect) {
         field('object', choice(
           $.identifier,
           $.this,
+          $.super,
           alias($._type_query_subscript_expression, $.subscript_expression),
           alias($._type_query_member_expression, $.member_expression),
           alias($._type_query_call_expression, $.call_expression),
@@ -917,6 +946,7 @@ module.exports = function defineGrammar(dialect) {
         field('function', choice(
           $.import,
           $.identifier,
+          alias($._type_query_call_expression, $.call_expression),
           alias($._type_query_member_expression, $.member_expression),
           alias($._type_query_subscript_expression, $.subscript_expression),
         )),
@@ -1112,7 +1142,12 @@ module.exports = function defineGrammar(dialect) {
       _type_identifier: $ => alias($.identifier, $.type_identifier),
 
       _reserved_identifier: (_, previous) => choice(
+        'abstract',
+        'accessor',
         'declare',
+        'infer',
+        'keyof',
+        'unique',
         'namespace',
         'type',
         'public',

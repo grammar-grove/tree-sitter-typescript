@@ -2389,3 +2389,151 @@ type t = [symbol: string, string?: number, number: never]
         (identifier)
         (type_annotation
           (predefined_type))))))
+
+========================================
+Import types wherever a primary type can appear
+========================================
+
+let a: keyof import("a").A;
+type B = import("x").Y<Z>[];
+type C = typeof import("x")<T>;
+
+---
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (index_type_query
+          (member_expression
+            (call_expression
+              (import)
+              (arguments
+                (string
+                  (string_fragment))))
+            (property_identifier))))))
+  (type_alias_declaration
+    (type_identifier)
+    (array_type
+      (member_expression
+        (call_expression
+          (import)
+          (arguments
+            (string
+              (string_fragment))))
+        (property_identifier)
+        (type_arguments
+          (type_identifier)))))
+  (type_alias_declaration
+    (type_identifier)
+    (type_query
+      (instantiation_expression
+        (call_expression
+          (import)
+          (arguments
+            (string
+              (string_fragment))))
+        (type_arguments
+          (type_identifier))))))
+
+========================================
+Type members after a line break starting with in
+========================================
+
+type G = {
+  a: string
+  in?: number
+  in: number
+  in_point: number
+}
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (object_type
+      (property_signature
+        (property_identifier)
+        (type_annotation
+          (predefined_type)))
+      (property_signature
+        (property_identifier)
+        (type_annotation
+          (predefined_type)))
+      (property_signature
+        (property_identifier)
+        (type_annotation
+          (predefined_type)))
+      (property_signature
+        (property_identifier)
+        (type_annotation
+          (predefined_type))))))
+
+========================================
+Comparisons with identifiers named like type operators
+========================================
+
+a < unique.length; b < keyof; c < infer;
+
+---
+
+(program
+  (expression_statement
+    (binary_expression
+      (identifier)
+      (member_expression
+        (identifier)
+        (property_identifier))))
+  (expression_statement
+    (binary_expression
+      (identifier)
+      (identifier)))
+  (expression_statement
+    (binary_expression
+      (identifier)
+      (identifier))))
+
+========================================
+Tuple labels named like contextual keywords
+========================================
+
+type I = [keyof: number, unique: string, readonly?: boolean];
+
+---
+
+(program
+  (type_alias_declaration
+    (type_identifier)
+    (tuple_type
+      (required_parameter
+        (identifier)
+        (type_annotation
+          (predefined_type)))
+      (required_parameter
+        (identifier)
+        (type_annotation
+          (predefined_type)))
+      (optional_parameter
+        (identifier)
+        (type_annotation
+          (predefined_type))))))
+
+========================================
+Super in a type query
+========================================
+
+let s: typeof super.x;
+
+---
+
+(program
+  (lexical_declaration
+    (variable_declarator
+      (identifier)
+      (type_annotation
+        (type_query
+          (member_expression
+            (super)
+            (property_identifier)))))))

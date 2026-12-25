@@ -79,6 +79,8 @@ static bool scan_whitespace_and_comments(TSLexer *lexer, bool *scanned_comment) 
     }
 }
 
+static bool is_identifier_part(int32_t c) { return iswalnum(c) || c == '_' || c == '$'; }
+
 static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, bool *scanned_comment) {
     lexer->result_symbol = AUTOMATIC_SEMICOLON;
     lexer->mark_end(lexer);
@@ -172,8 +174,11 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
             }
             skip(lexer);
 
-            if (!iswalpha(lexer->lookahead)) {
-                return false;
+            if (!is_identifier_part(lexer->lookahead)) {
+                while (iswspace(lexer->lookahead)) {
+                    skip(lexer);
+                }
+                return lexer->lookahead == '?' || lexer->lookahead == ':';
             }
 
             for (unsigned i = 0; i < 8; i++) {
@@ -183,7 +188,7 @@ static bool scan_automatic_semicolon(TSLexer *lexer, const bool *valid_symbols, 
                 skip(lexer);
             }
 
-            if (!iswalpha(lexer->lookahead)) {
+            if (!is_identifier_part(lexer->lookahead)) {
                 return false;
             }
             break;
@@ -273,6 +278,32 @@ static bool scan_closing_comment(TSLexer *lexer) {
     return true;
 }
 
+// Consumes what follows an `&` and reports whether it completes a character reference.
+static bool scan_reference_body(TSLexer *lexer) {
+    bool numeric = lexer->lookahead == '#';
+    bool hex = false;
+    if (numeric) {
+        advance(lexer);
+        hex = lexer->lookahead == 'x' || lexer->lookahead == 'X';
+        if (hex) {
+            advance(lexer);
+        }
+    }
+    bool has_body = false;
+    for (;;) {
+        int32_t c = lexer->lookahead;
+        bool digit = c >= '0' && c <= '9';
+        bool letter = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+        bool hex_letter = (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F');
+        bool accepted = numeric ? digit || (hex && hex_letter) : letter || (has_body && digit);
+        if (!accepted) {
+            return has_body && c == ';';
+        }
+        advance(lexer);
+        has_body = true;
+    }
+}
+
 static bool scan_jsx_text(TSLexer *lexer) {
     // saw_text will be true if we see any non-whitespace content, or any whitespace content that is not a newline and
     // does not immediately follow a newline.
@@ -282,7 +313,19 @@ static bool scan_jsx_text(TSLexer *lexer) {
     bool at_newline = false;
 
     while (lexer->lookahead != 0 && lexer->lookahead != '<' && lexer->lookahead != '>' && lexer->lookahead != '{' &&
-           lexer->lookahead != '}' && lexer->lookahead != '&') {
+           lexer->lookahead != '}') {
+        if (lexer->lookahead == '&') {
+            // A character reference is its own token; any other ampersand is text.
+            lexer->mark_end(lexer);
+            advance(lexer);
+            if (scan_reference_body(lexer)) {
+                lexer->result_symbol = JSX_TEXT;
+                return saw_text;
+            }
+            saw_text = true;
+            at_newline = false;
+            continue;
+        }
         bool is_wspace = iswspace(lexer->lookahead);
         if (lexer->lookahead == '\n') {
             at_newline = true;
@@ -310,6 +353,7 @@ static bool scan_jsx_text(TSLexer *lexer) {
         advance(lexer);
     }
 
+    lexer->mark_end(lexer);
     lexer->result_symbol = JSX_TEXT;
     return saw_text;
 }
