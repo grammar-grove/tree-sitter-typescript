@@ -26,7 +26,8 @@ pins it by commit. Versions are GitHub tags and releases; it is not published to
 - `await f<T>()` puts the `await_expression` inside the `call_expression`. A call with type arguments takes any
   expression as its callee, and narrowing it conflicts with `new f<T>()` and with comparisons.
 - `await` and `yield` are not tracked per function kind, as in tree-sitter-javascript.
-- A `{` that could open a block or an object is read as an object, as in tree-sitter-javascript.
+- A statement such as `{ a: 1 }`, which is a block holding a labelled statement, is read as an object, as in
+  tree-sitter-javascript.
 
 In `<this.Comp />`, `this` is an `identifier`: the JSX specification makes every part of an element name a JSX
 identifier.
